@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# --- Sichere Prüfung ---
+if [ -z "$GITHUB_TOKEN" ]; then
+    echo "❌ Fehler: Bitte den GitHub Token als Umgebungsvariable setzen:"
+    echo 'GITHUB_TOKEN="dein_token" ./setgit.sh <repo_url> <branch> <message>'
+    exit 1
+fi
+
+if [ "$#" -lt 3 ]; then
+    echo "❌ Nutzung: ./setgit.sh <remote_repo_url> <branch> <commit_message>"
+    exit 1
+fi
+
+REMOTE_URL=$1
+BRANCH=$2
+MESSAGE=$3
+
+# --- HTTPS-URL mit Token generieren ---
+AUTH_URL=$(echo "$REMOTE_URL" | sed "s#https://#https://$GITHUB_TOKEN:@#")
+
+echo "➡️  Füge Dateien hinzu..."
+git add .
+
+echo "➡️  Commit..."
+git commit -m "$MESSAGE"
+
+echo "➡️  Push zum Remote..."
+git push "$AUTH_URL" "$BRANCH"
+
+echo "✅ Push erfolgreich abgeschlossen!"
